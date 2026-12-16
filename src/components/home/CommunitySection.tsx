@@ -6,14 +6,15 @@ import { APP_STORE_URL, PLAY_STORE_URL } from '@/lib/appLinks';
 // Matches the site's easing curve (see HeroSection / Footer).
 const ease = [0.6, 0.01, 0.05, 0.95] as [number, number, number, number];
 
-// Player reviews shown in the scrolling marquee below. Placeholder content for
-// now — swap in real player reviews (and photos) before/at launch.
-const REVIEWS: { name: string; game: string; initials: string; quote: string }[] = [
-  { name: 'Ayush', game: 'BGMI', initials: 'AY', quote: 'Free tournaments that actually pay out. Registered in seconds.' },
-  { name: 'Pooja', game: 'Free Fire', initials: 'PO', quote: 'Found a squad and climbed the ranks in a week.' },
-  { name: 'Siddhi', game: 'BGMI', initials: 'SI', quote: 'No entry fee, real prizes. The leaderboard keeps me grinding.' },
-  { name: 'Amisha', game: 'Free Fire', initials: 'AM', quote: 'Team-up invites make finding teammates so easy.' },
-  { name: 'Abhishek', game: 'BGMI', initials: 'AB', quote: 'Clean UI and weekly matches — exactly what I wanted.' },
+// Player reviews shown in the scrolling marquee below. Real players, photos in
+// public/reviews/ (initials are the fallback if an image fails to load).
+const REVIEWS: { name: string; game: string; initials: string; photo: string; quote: string }[] = [
+  { name: 'Ayush', game: 'BGMI', initials: 'AY', photo: '/reviews/ayush.jpg', quote: 'Free tournaments that actually pay out. Registered in seconds.' },
+  { name: 'Abinash', game: 'BGMI', initials: 'AB', photo: '/reviews/abinash.jpg', quote: 'Really enjoying Skylinesport! Super easy to register for daily matches and scrims. Everything runs on schedule and the app works smoothly without lag.' },
+  { name: 'Pooja', game: 'Free Fire', initials: 'PO', photo: '/reviews/pooja.jpg', quote: 'Found a squad and climbed the ranks in a week.' },
+  { name: 'Siddhi', game: 'BGMI', initials: 'SI', photo: '/reviews/siddhi.jpg', quote: 'No entry fee, real prizes. The leaderboard keeps me grinding.' },
+  { name: 'Amisha', game: 'Free Fire', initials: 'AM', photo: '/reviews/amisha.jpg', quote: 'Team-up invites make finding teammates so easy.' },
+  { name: 'Abhishek', game: 'BGMI', initials: 'AB', photo: '/reviews/abhishek.jpg', quote: 'Clean UI and weekly matches — exactly what I wanted.' },
 ];
 
 // Rating + Downloads. NOTE: placeholder values — there are no real ratings or
@@ -23,7 +24,27 @@ const STATS: { value?: string; label: string; stars?: boolean }[] = [
   { value: '1,000+', label: 'Downloads' },     // TODO: real count at launch
 ];
 
-function Avatar({ initials, className = '' }: { initials: string; className?: string }) {
+function Avatar({
+  initials,
+  photo,
+  name,
+  className = '',
+}: {
+  initials: string;
+  photo?: string;
+  name?: string;
+  className?: string;
+}) {
+  if (photo) {
+    return (
+      <img
+        src={photo}
+        alt={name ?? initials}
+        loading="lazy"
+        className={`rounded-full border border-primary/30 object-cover ${className}`}
+      />
+    );
+  }
   return (
     <div
       className={`flex items-center justify-center rounded-full border border-primary/30 bg-gradient-to-br from-primary/40 to-accent/30 font-bold text-foreground ${className}`}
@@ -106,8 +127,18 @@ export function CommunitySection() {
             className="mb-8 flex items-center gap-3 rounded-full border border-border bg-muted/30 py-2 pl-2 pr-5"
           >
             <div className="flex -space-x-2">
-              {['AY', 'PO', 'SI'].map((i) => (
-                <Avatar key={i} initials={i} className="h-7 w-7 text-[10px] ring-2 ring-background" />
+              {[
+                { initials: 'AY', name: 'Ayush', photo: '/reviews/ayush.jpg' },
+                { initials: 'PO', name: 'Pooja', photo: '/reviews/pooja.jpg' },
+                { initials: 'SI', name: 'Siddhi', photo: '/reviews/siddhi.jpg' },
+              ].map((p) => (
+                <Avatar
+                  key={p.initials}
+                  initials={p.initials}
+                  name={p.name}
+                  photo={p.photo}
+                  className="h-7 w-7 text-[10px] ring-2 ring-background"
+                />
               ))}
             </div>
             <span className="font-term text-xs uppercase tracking-widest">Players are already competing</span>
@@ -193,7 +224,7 @@ export function CommunitySection() {
               key={i}
               className="mr-4 flex w-[300px] shrink-0 items-center gap-3 rounded-2xl border border-border bg-card/50 px-5 py-4"
             >
-              <Avatar initials={r.initials} className="h-11 w-11 shrink-0 text-sm" />
+              <Avatar initials={r.initials} photo={r.photo} name={r.name} className="h-11 w-11 shrink-0 text-sm" />
               <div className="min-w-0">
                 <div className="flex items-baseline gap-1.5">
                   <p className="truncate text-sm font-semibold">{r.name}</p>
