@@ -8,6 +8,7 @@ import Privacy from '@/pages/Privacy';
 import DeleteAccount from '@/pages/DeleteAccount';
 import Ambassadors from '@/pages/Ambassadors';
 import Download from '@/pages/Download';
+import Clan from '@/pages/Clan';
 import NotFound from '@/pages/NotFound';
 import { AMBASSADORS_ENABLED } from '@/lib/features';
 
@@ -75,6 +76,16 @@ export function AnimatedRoutes() {
           element={
             <PageTransition>
               <Download />
+            </PageTransition>
+          }
+        />
+        {/* Public clan page — the human landing for a shared clan link.
+            Crawlers are served OG tags by the edge middleware instead. */}
+        <Route
+          path="/clan/:tag"
+          element={
+            <PageTransition>
+              <Clan />
             </PageTransition>
           }
         />
