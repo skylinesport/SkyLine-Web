@@ -30,12 +30,16 @@ type PublicClan = {
   created_at: string;
 };
 
-// Emblem art lives in the app; on the web an emoji stands in for each id so a
-// shared clan always has a face, even an emblem the site has never seen.
+// The clan emblems are the same shield artwork the app ships (public/clan-emblems/
+// <id>.png). We render the real badge so the web page matches what a leader picked
+// in the app. An emoji only stands in for an id the site has no art for.
+const EMBLEM_IDS = ['phoenix', 'wolf', 'lion', 'dragon', 'cobra', 'eagle'] as const;
 const EMBLEM_GLYPH: Record<string, string> = {
   phoenix: '🔥', wolf: '🐺', lion: '🦁', dragon: '🐉', cobra: '🐍', eagle: '🦅',
 };
 const glyphFor = (emblem: string) => EMBLEM_GLYPH[emblem] ?? '🛡️';
+const emblemArt = (emblem: string) =>
+  (EMBLEM_IDS as readonly string[]).includes(emblem) ? `/clan-emblems/${emblem}.png` : null;
 
 const GAME_LABEL: Record<string, string> = { BGMI: 'BGMI', FREE_FIRE: 'Free Fire', COD: 'COD', FORTNITE: 'Fortnite' };
 const gameLabel = (g: string) => GAME_LABEL[g] ?? g;
@@ -121,15 +125,24 @@ function ClanDetail({ clan }: { clan: PublicClan }) {
 
       <div className="mt-5 flex items-center gap-5">
         <div
-          className="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl border text-4xl"
+          className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl border text-4xl"
           style={{
             borderColor: 'hsl(79 86% 59% / 0.4)',
-            backgroundColor: 'hsl(79 86% 59% / 0.1)',
+            backgroundColor: emblemArt(clan.emblem) ? 'hsl(0 0% 0%)' : 'hsl(79 86% 59% / 0.1)',
             boxShadow: 'var(--shadow-gold)',
           }}
           aria-hidden
         >
-          {glyphFor(clan.emblem)}
+          {emblemArt(clan.emblem) ? (
+            <img
+              src={emblemArt(clan.emblem) as string}
+              alt=""
+              className="h-full w-full object-contain"
+              loading="lazy"
+            />
+          ) : (
+            glyphFor(clan.emblem)
+          )}
         </div>
         <div className="min-w-0">
           <h1 className="truncate font-display text-3xl font-bold uppercase tracking-tight md:text-4xl">{clan.name}</h1>
