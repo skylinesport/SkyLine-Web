@@ -17,7 +17,7 @@ const EMBLEMS: Record<string, EmblemArt> = {
   phoenix: { w: 800, h: 800, crop: { x: 100, y: 55, w: 600, h: 680 }, plate: { x: 215, y: 568, w: 370, h: 72 } },
   wolf: { w: 160, h: 199, crop: { x: 14, y: 4, w: 132, h: 186 }, plate: { x: 34, y: 145, w: 92, h: 16 } },
   lion: { w: 200, h: 200, crop: { x: 28, y: 8, w: 146, h: 176 }, plate: { x: 46, y: 137, w: 108, h: 20 } },
-  dragon: { w: 200, h: 200, crop: { x: 28, y: 2, w: 144, h: 190 }, plate: { x: 44, y: 133, w: 112, h: 19 } },
+  dragon: { w: 200, h: 200, crop: { x: 28, y: 2, w: 144, h: 190 }, plate: { x: 44, y: 135, w: 112, h: 18 } },
   cobra: { w: 200, h: 200, crop: { x: 26, y: 3, w: 148, h: 190 }, plate: { x: 44, y: 131, w: 112, h: 20 } },
   eagle: { w: 200, h: 200, crop: { x: 26, y: 8, w: 148, h: 180 }, plate: { x: 42, y: 131, w: 116, h: 20 } },
 };
@@ -100,9 +100,10 @@ export function ClanBadge({ tag, emblem, size = 80 }: ClanBadgeProps) {
             lineHeight: 1,
             letterSpacing: plateH * 0.05,
             whiteSpace: 'nowrap',
-            // Nudge down ~0.08em: uppercase caps sit high in the line box
-            // (empty descender space), so flex-centring alone reads a touch high.
-            transform: `translateY(0.08em) scale(${scale})`,
+            // Nudge down ~0.14em: uppercase caps sit high in the line box (empty
+            // descender space), so flex-centring alone reads high on the plate.
+            // Placed before scale() so it tracks a shrunk (long) tag too.
+            transform: `scale(${scale}) translateY(0.14em)`,
             transformOrigin: 'center',
             textShadow: '0 1px 2px rgba(0,0,0,0.6)',
           }}
