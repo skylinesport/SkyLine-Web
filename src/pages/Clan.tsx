@@ -123,7 +123,7 @@ function ClanDetail({ clan }: { clan: PublicClan }) {
 
       <div className="mt-5 flex items-center gap-5">
         {hasEmblemArt(clan.emblem) ? (
-          <ClanBadge tag={clan.tag} emblem={clan.emblem} size={80} />
+          <ClanBadge emblem={clan.emblem} size={80} />
         ) : (
           <div
             className="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl border text-4xl"
