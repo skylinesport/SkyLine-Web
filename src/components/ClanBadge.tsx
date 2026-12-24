@@ -1,3 +1,5 @@
+import { useLayoutEffect, useRef, useState } from 'react';
+
 // The clan emblem badge, ported from the app's ClanBadge so the public page
 // prints the tag on the shield's nameplate exactly as the app does.
 //
@@ -23,6 +25,8 @@ const EMBLEMS: Record<string, EmblemArt> = {
 export const hasEmblemArt = (emblem: string) => emblem in EMBLEMS;
 
 const BOX_RATIO = 1.13;
+// Keep a little breathing room between the tag and the plate's rivets.
+const PLATE_INSET = 0.9;
 
 type ClanBadgeProps = {
   /** The clan tag printed on the nameplate (2–8 characters). */
@@ -32,9 +36,35 @@ type ClanBadgeProps = {
   size?: number;
 };
 
-/** A clan's emblem artwork with its tag printed on the nameplate. */
+/** A clan's emblem artwork with its tag printed, always centred, on the nameplate. */
 export function ClanBadge({ tag, emblem, size = 80 }: ClanBadgeProps) {
   const art = EMBLEMS[emblem];
+  const plateRef = useRef<HTMLDivElement>(null);
+  const textRef = useRef<HTMLSpanElement>(null);
+  const [scale, setScale] = useState(1);
+  const label = tag.toUpperCase();
+
+  // Shrink the tag to fit the plate width so it stays centred whatever its
+  // length (mirrors the app's adjustsFontSizeToFit). Re-measured when the tag,
+  // emblem or size changes, and once the web font has loaded.
+  useLayoutEffect(() => {
+    let cancelled = false;
+    const fit = () => {
+      const plate = plateRef.current;
+      const text = textRef.current;
+      if (cancelled || !plate || !text) return;
+      const avail = plate.clientWidth * PLATE_INSET;
+      // natural (unscaled) text width
+      const natural = text.scrollWidth / (scale || 1);
+      const next = natural > avail ? avail / natural : 1;
+      if (Math.abs(next - scale) > 0.01) setScale(next);
+    };
+    fit();
+    const fonts = (document as Document & { fonts?: FontFaceSet }).fonts;
+    fonts?.ready.then(fit).catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [label, emblem, size]);
+
   if (!art) return null;
 
   const boxW = size;
@@ -54,29 +84,30 @@ export function ClanBadge({ tag, emblem, size = 80 }: ClanBadgeProps) {
         alt=""
         loading="lazy"
         className="pointer-events-none absolute"
-        style={{
-          width: art.w * k,
-          height: art.h * k,
-          left: ox,
-          top: oy,
-          mixBlendMode: 'lighten',
-        }}
+        style={{ width: art.w * k, height: art.h * k, left: ox, top: oy, mixBlendMode: 'lighten' }}
       />
-      {/* The tag, printed onto the nameplate. */}
+      {/* The tag, printed onto the nameplate — centred on both axes, any length. */}
       <div
+        ref={plateRef}
         className="absolute flex items-center justify-center overflow-hidden"
         style={{ left: ox + art.plate.x * k, top: oy + art.plate.y * k, width: art.plate.w * k, height: plateH }}
       >
         <span
-          className="font-display font-extrabold uppercase leading-none text-white"
+          ref={textRef}
+          className="font-display font-extrabold uppercase text-white"
           style={{
-            fontSize: plateH * 0.62,
-            letterSpacing: plateH * 0.06,
-            textShadow: '0 1px 2px rgba(0,0,0,0.6)',
+            fontSize: plateH * 0.6,
+            lineHeight: 1,
+            letterSpacing: plateH * 0.05,
             whiteSpace: 'nowrap',
+            // Nudge down ~0.08em: uppercase caps sit high in the line box
+            // (empty descender space), so flex-centring alone reads a touch high.
+            transform: `translateY(0.08em) scale(${scale})`,
+            transformOrigin: 'center',
+            textShadow: '0 1px 2px rgba(0,0,0,0.6)',
           }}
         >
-          {tag.toUpperCase()}
+          {label}
         </span>
       </div>
     </div>
