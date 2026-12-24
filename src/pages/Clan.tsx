@@ -8,6 +8,7 @@ import { Navbar } from '@/components/home/Navbar';
 import { CommunitySection } from '@/components/home/CommunitySection';
 import { Footer } from '@/components/home/Footer';
 import { HudBar } from '@/components/home/HudBar';
+import { ClanBadge, hasEmblemArt } from '@/components/ClanBadge';
 
 const API_URL = ((import.meta.env.VITE_API_URL as string | undefined) ?? 'https://api.skylinesport.in').replace(/\/$/, '');
 
@@ -30,16 +31,13 @@ type PublicClan = {
   created_at: string;
 };
 
-// The clan emblems are the same shield artwork the app ships (public/clan-emblems/
-// <id>.png). We render the real badge so the web page matches what a leader picked
-// in the app. An emoji only stands in for an id the site has no art for.
-const EMBLEM_IDS = ['phoenix', 'wolf', 'lion', 'dragon', 'cobra', 'eagle'] as const;
+// The real shield badge (with the tag on its nameplate) is rendered by
+// <ClanBadge>, matching the app. An emoji only stands in for an emblem id the
+// site has no art for.
 const EMBLEM_GLYPH: Record<string, string> = {
   phoenix: '🔥', wolf: '🐺', lion: '🦁', dragon: '🐉', cobra: '🐍', eagle: '🦅',
 };
 const glyphFor = (emblem: string) => EMBLEM_GLYPH[emblem] ?? '🛡️';
-const emblemArt = (emblem: string) =>
-  (EMBLEM_IDS as readonly string[]).includes(emblem) ? `/clan-emblems/${emblem}.png` : null;
 
 const GAME_LABEL: Record<string, string> = { BGMI: 'BGMI', FREE_FIRE: 'Free Fire', COD: 'COD', FORTNITE: 'Fortnite' };
 const gameLabel = (g: string) => GAME_LABEL[g] ?? g;
@@ -124,26 +122,21 @@ function ClanDetail({ clan }: { clan: PublicClan }) {
       <p className="font-term text-xs uppercase tracking-[0.3em] text-primary">// Clan</p>
 
       <div className="mt-5 flex items-center gap-5">
-        <div
-          className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl border text-4xl"
-          style={{
-            borderColor: 'hsl(79 86% 59% / 0.4)',
-            backgroundColor: emblemArt(clan.emblem) ? 'hsl(0 0% 0%)' : 'hsl(79 86% 59% / 0.1)',
-            boxShadow: 'var(--shadow-gold)',
-          }}
-          aria-hidden
-        >
-          {emblemArt(clan.emblem) ? (
-            <img
-              src={emblemArt(clan.emblem) as string}
-              alt=""
-              className="h-full w-full object-contain"
-              loading="lazy"
-            />
-          ) : (
-            glyphFor(clan.emblem)
-          )}
-        </div>
+        {hasEmblemArt(clan.emblem) ? (
+          <ClanBadge tag={clan.tag} emblem={clan.emblem} size={80} />
+        ) : (
+          <div
+            className="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl border text-4xl"
+            style={{
+              borderColor: 'hsl(79 86% 59% / 0.4)',
+              backgroundColor: 'hsl(79 86% 59% / 0.1)',
+              boxShadow: 'var(--shadow-gold)',
+            }}
+            aria-hidden
+          >
+            {glyphFor(clan.emblem)}
+          </div>
+        )}
         <div className="min-w-0">
           <h1 className="truncate font-display text-3xl font-bold uppercase tracking-tight md:text-4xl">{clan.name}</h1>
           <p className="gold-text font-term text-lg font-bold tracking-widest">[{clan.tag}]</p>
